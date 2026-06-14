@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { PracticeRecord, WeakPoint, TimeLimit } from '@/data/types'
+import { PracticeRecord, WeakPoint, TimeLimit, QuestionPracticeInfo } from '@/data/types'
 import { questions } from '@/data/questions'
 
 interface AppState {
@@ -18,6 +18,7 @@ interface AppState {
     streakDays: number
   }
   getTodayPracticeCount: () => number
+  getQuestionPracticeInfo: (questionId: string) => QuestionPracticeInfo
 }
 
 const getToday = () => new Date().toISOString().split('T')[0]
@@ -122,6 +123,28 @@ export const useStore = create<AppState>()(
         const state = get()
         const today = getToday()
         return state.practiceRecords.filter((r) => r.completedAt.startsWith(today)).length
+      },
+
+      getQuestionPracticeInfo: (questionId: string) => {
+        const state = get()
+        const records = state.practiceRecords.filter((r) => r.questionId === questionId)
+        const practiceCount = records.length
+
+        const weakPoint = state.weakPoints.find((wp) => wp.questionId === questionId)
+        const isMastered = weakPoint ? weakPoint.isMastered : false
+
+        let daysSinceLastPractice: number | null = null
+        if (records.length > 0) {
+          const lastRecord = records.reduce((latest, r) =>
+            r.completedAt > latest.completedAt ? r : latest
+          )
+          const lastDate = new Date(lastRecord.completedAt)
+          const now = new Date()
+          const diffMs = now.getTime() - lastDate.getTime()
+          daysSinceLastPractice = Math.floor(diffMs / (1000 * 60 * 60 * 24))
+        }
+
+        return { practiceCount, daysSinceLastPractice, isMastered }
       },
     }),
     {

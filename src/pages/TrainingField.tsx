@@ -28,7 +28,7 @@ export default function TrainingField() {
   const intensiveIdsRef = useRef<string[]>([])
   const intensiveIndexRef = useRef<number>(-1)
 
-  const { addPracticeRecord, addWeakPoint } = useStore()
+  const { addPracticeRecord, addWeakPoint, getQuestionPracticeInfo } = useStore()
 
   useEffect(() => {
     const qid = searchParams.get('qid')
@@ -272,7 +272,7 @@ export default function TrainingField() {
                     animate={{ scale: 1 }}
                     transition={{ type: 'spring', delay: 0.1 }}
                   >
-                    <QuestionCard question={currentQuestion} />
+                    <QuestionCard question={currentQuestion} practiceInfo={currentQuestion ? getQuestionPracticeInfo(currentQuestion.id) : undefined} />
                   </motion.div>
                 </div>
                 <StructureHint question={currentQuestion} />
